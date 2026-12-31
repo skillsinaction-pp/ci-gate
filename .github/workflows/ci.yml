@@ -17,3 +17,13 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
+      - name: File a Jira bug for the failing test
+        if: failure()
+        env:
+          JIRA_SITE: ${{ vars.JIRA_SITE }}
+          JIRA_EMAIL: ${{ vars.JIRA_EMAIL }}
+          JIRA_PROJECT: PP
+          JIRA_TOKEN: ${{ secrets.JIRA_TOKEN }}
+          PLAYWRIGHT_JSON: test-results/results.json
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/file-bug.py
